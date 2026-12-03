@@ -17125,7 +17125,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')bossCloseLeg
       const icon=document.createElement('span');icon.className='boss-cat-line-icon';icon.innerHTML=svg(iconPaths[catKey]||iconPaths.all);
       const label=document.createElement('span');label.className='boss-cat-line-label';label.textContent=original.textContent.trim();
       const arrow=document.createElement('span');arrow.className='boss-cat-line-arrow';arrow.innerHTML=svg('<path d="m9 18 6-6-6-6"/>');
-      btn.append(icon,label,arrow);btn.onclick=()=>{
+      btn.append(icon,label,arrow);btn.type='button';
+      const subMenu=document.getElementById('sub-category-'+catKey);
+      const panel=document.createElement('div');panel.className='boss-drawer-subpanel';panel.hidden=true;
+      function choose(sub,trail){
       // 分類與關鍵字搜尋互斥：切換分類時先清除搜尋，避免 query 使分類條件失效。
       const input=document.getElementById('product-search-input');
       if(input) input.value='';
@@ -17139,6 +17142,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')bossCloseLeg
       }else{
         original.click();
       }
+      if(sub)sub.click();
+      const title=document.querySelector('#main-product-grid')?.closest('.card')?.querySelector('.card-title');
+      if(title){title.dataset.bossMobileTitle=trail||label.textContent;title.classList.add('boss-mobile-dynamic-title');}
       closeDrawer();
       document.body.classList.add('boss-mobile-category-view','boss-mobile-products-page');
       // 手機分類頁只顯示搜尋與商品；保留原始分類篩選，不移動商品 DOM。
@@ -17146,7 +17152,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')bossCloseLeg
       const productSearch=document.getElementById('product-search-input');
       if(searchRow&&productSearch)searchRow.append(productSearch);
       requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'auto'}));
-    };content.append(btn);});
+      }
+      function addSub(parent,source,trail){
+        const b=document.createElement('button');b.type='button';b.className='boss-drawer-subbutton';b.textContent=source.textContent.trim();parent.append(b);
+        const code=(source.getAttribute('onclick')||'').match(/filterSubCategory\(\s*['"]([^'"]+)['"]/ )?.[1];
+        const nestedId=code==='lashes'?'lashes-series-menu':code==='nail-brush'?'nail-brush-series-menu':null;
+        const nested=nestedId&&document.getElementById(nestedId);
+        if(nested && source.parentElement===subMenu){
+          const group=document.createElement('div');group.className='boss-drawer-subpanel boss-drawer-third';group.hidden=true;parent.append(group);b.textContent+=' ›';b.setAttribute('aria-expanded','false');
+          const children=Array.from(nested.children).filter(x=>x.matches('button.sub-tab'));
+          if(!children.some(x=>x.textContent.trim()==='顯示全部')){const all=document.createElement('button');all.type='button';all.className='boss-drawer-subbutton';all.textContent='顯示全部';all.onclick=()=>choose(source,trail+' › '+source.textContent.trim());group.append(all);}
+          children.forEach(x=>addSub(group,x,trail+' › '+source.textContent.trim()));
+          b.onclick=()=>{group.hidden=!group.hidden;b.setAttribute('aria-expanded',String(!group.hidden));};
+        }else b.onclick=()=>choose(source,source.textContent.trim()==='顯示全部'?trail:trail+' › '+source.textContent.trim());
+      }
+      const subs=subMenu?Array.from(subMenu.children).filter(x=>x.matches('button.sub-tab')):[];
+      subs.forEach(x=>addSub(panel,x,label.textContent));
+      btn.onclick=()=>{if(!subs.length){choose(null,label.textContent);return;}const opening=panel.hidden;content.querySelectorAll(':scope > .boss-drawer-subpanel').forEach(x=>x.hidden=true);content.querySelectorAll(':scope > button[aria-expanded]').forEach(x=>x.setAttribute('aria-expanded','false'));panel.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));};
+      if(subs.length)btn.setAttribute('aria-expanded','false');content.append(btn);if(subs.length)content.append(panel);
+    });
     // 授權經銷商：僅加在手機商品分類抽屜最後，不影響原分類按鈕。
     const dealerBtn=document.createElement('button');
     dealerBtn.type='button';dealerBtn.className='boss-mobile-drawer-category boss-mobile-dealer-entry';
@@ -18057,6 +18081,19 @@ filterProducts();
 #main-product-grid.product-grid > .product-item[data-pigment-size^="merge-false-tm-"] {grid-column:span 2 !important; min-width:0;}
 #main-product-grid .product-item[data-pigment-size^="merge-false-tm-"] .boss-product-photo {max-width:220px; width:100%; object-fit:contain; align-self:center;}
 @media(max-width:768px){#main-product-grid.product-grid > .product-item[data-pigment-size^="merge-false-tm-"] {grid-column:1 / -1 !important;}}
+</style>
+<style id="boss-mobile-hierarchy-style">
+@media(max-width:768px){
+.sub-category-menu{display:none!important}
+.boss-drawer-subpanel{background:#faf7f4;padding:4px 0 6px 20px;border-radius:8px}
+.boss-drawer-subpanel[hidden]{display:none!important}
+.boss-drawer-subbutton{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee5dd;background:transparent;color:#625448;padding:12px 8px;font:inherit;font-size:14px;cursor:pointer}
+.boss-drawer-third{padding-left:14px;background:#f3ece6}
+.boss-mobile-drawer-category[aria-expanded=true]{background:#f6eee7}
+.boss-mobile-drawer-category[aria-expanded=true] .boss-cat-line-arrow{transform:rotate(90deg)}
+body.boss-mobile-category-view .boss-mobile-dynamic-title{font-size:0!important}
+body.boss-mobile-category-view .boss-mobile-dynamic-title::before{content:attr(data-boss-mobile-title);font-size:18px;line-height:1.5}
+}
 </style>
 </body>
 </html>
