@@ -17970,7 +17970,7 @@ body.boss-checkout-view #boss-home-event-images{display:none!important}
  function available(card){const stock=card.querySelector('.product-stock span');const n=stock?Number(stock.textContent.trim()):NaN;return Number.isFinite(n)&&n>0;}
  function sync(group,search){
    const query=(document.getElementById('product-search-input')?.value||'').trim().toLowerCase();
-   const visible=group.filter(c=>query?(c.dataset.id.toLowerCase().includes(query)||c.dataset.name.toLowerCase().includes(query)|| (c.dataset.pigmentSize.startsWith("merge-false-")&&(c.dataset.variantLabel.toLowerCase().includes(query)||c.querySelector(".product-name").textContent.toLowerCase().includes(query)))):(currentCategory==='all'||currentCategory===c.dataset.category)&&(currentCategory==='all'||currentSubCategory==='all'||currentSubCategory===c.dataset.sub));
+   const visible=group.filter(c=>query?(c.dataset.id.toLowerCase().includes(query)||c.dataset.name.toLowerCase().includes(query)|| (c.dataset.pigmentSize.startsWith("merge-false-")&&(c.dataset.variantLabel.toLowerCase().includes(query)||c.querySelector(".product-name").textContent.toLowerCase().includes(query)))):(currentCategory==='all'||currentCategory===c.dataset.category)&&(currentCategory==='all'||currentSubCategory==='all'||currentSubCategory===c.dataset.sub||(currentSubCategory==='lashes'&&c.dataset.pigmentSize.startsWith('merge-false-')&&c.dataset.sub.startsWith('lashes-'))));
    let active=selected.get(group)||group[0];
    if(search&&visible.length&&!visible.includes(active))active=visible[0];
    selected.set(group,active);
@@ -18052,5 +18052,11 @@ filterProducts=function(){groups.forEach(g=>g.cards.forEach(c=>c.style.removePro
 filterProducts();
 })();
 </script>
+
+<style id="boss-transparent-wide">
+#main-product-grid.product-grid > .product-item[data-pigment-size^="merge-false-tm-"] {grid-column:span 2 !important; min-width:0;}
+#main-product-grid .product-item[data-pigment-size^="merge-false-tm-"] .boss-product-photo {max-width:220px; width:100%; object-fit:contain; align-self:center;}
+@media(max-width:768px){#main-product-grid.product-grid > .product-item[data-pigment-size^="merge-false-tm-"] {grid-column:1 / -1 !important;}}
+</style>
 </body>
 </html>
