@@ -17941,6 +17941,21 @@ body.boss-checkout-view #boss-home-event-images{display:none!important}
     input.addEventListener('keydown',function(e){
       if(e.key==='Enter' && !e.isComposing){e.preventDefault();submitSearch();input.blur();}
     });
+    // Desktop live search: keep mobile and synthetic category resets unchanged.
+    function liveDesktopSearch(e){
+      if(!e.isTrusted || e.isComposing || !window.matchMedia('(min-width:769px)').matches)return;
+      if(input.value.trim())submitSearch();
+      else if(document.body.classList.contains('boss-products-view')){
+        const title=document.getElementById('boss-product-page-title');
+        if(title && title.textContent.startsWith('搜尋結果：')){
+          const all=document.querySelector('#boss-desktop-side button[data-category-code="all"]');
+          if(all)all.click();
+          else {currentCategory='all';currentSubCategory='all';filterProducts();window.bossShowProducts('全部商品');}
+        }
+      }
+    }
+    input.addEventListener('input',liveDesktopSearch);
+    input.addEventListener('compositionend',liveDesktopSearch);
 
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
