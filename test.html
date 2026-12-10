@@ -2024,14 +2024,14 @@ a.boss-announcement-item:hover{color:var(--accent-color);text-decoration:underli
                             <div class="variant-group">
                                 <div class="variant-title">長度：</div>
                                 <div class="btn-tabs-container">
-                                    <button class="spec-btn" data-type="length" data-value="MIX7-14" onclick="executeLashSpecSelect(this, 'E7_UP')">MIX 7-14</button>
-                                    <button class="spec-btn" data-type="length" data-value="MIX7-13" onclick="executeLashSpecSelect(this, 'E7_UP')">MIX 7-13</button>
-                                    <button class="spec-btn" data-type="length" data-value="7-9" onclick="executeLashSpecSelect(this, 'E7_UP')">7-9</button>
-                                    <button class="spec-btn" data-type="length" data-value="8-10" onclick="executeLashSpecSelect(this, 'E7_UP')">8-10</button>
-                                    <button class="spec-btn" data-type="length" data-value="9-11" onclick="executeLashSpecSelect(this, 'E7_UP')">9-11</button>
-                                    <button class="spec-btn" data-type="length" data-value="10-12" onclick="executeLashSpecSelect(this, 'E7_UP')">10-12</button>
-                                    <button class="spec-btn" data-type="length" data-value="11-13" onclick="executeLashSpecSelect(this, 'E7_UP')">11-13</button>
-                                    <button class="spec-btn" data-type="length" data-value="12-14" onclick="executeLashSpecSelect(this, 'E7_UP')">12-14</button>
+                                    <button class="spec-btn" data-type="length" data-value="MIX7-14" onclick="executeLashSpecSelect(this, 'E7_UP')">MIX 7-14mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="MIX7-13" onclick="executeLashSpecSelect(this, 'E7_UP')">MIX 7-13mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="7-9" onclick="executeLashSpecSelect(this, 'E7_UP')">7-9mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="8-10" onclick="executeLashSpecSelect(this, 'E7_UP')">8-10mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="9-11" onclick="executeLashSpecSelect(this, 'E7_UP')">9-11mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="10-12" onclick="executeLashSpecSelect(this, 'E7_UP')">10-12mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="11-13" onclick="executeLashSpecSelect(this, 'E7_UP')">11-13mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="12-14" onclick="executeLashSpecSelect(this, 'E7_UP')">12-14mm</button>
                                 </div>
                             </div>
                         </div>
@@ -2071,13 +2071,13 @@ a.boss-announcement-item:hover{color:var(--accent-color);text-decoration:underli
                             <div class="variant-group">
                                 <div class="variant-title">長度：</div>
                                 <div class="btn-tabs-container">
-                                    <button class="spec-btn" data-type="length" data-value="MIX7-14" onclick="executeLashSpecSelect(this, 'E8_UP')">MIX 7-14</button>
-                                    <button class="spec-btn" data-type="length" data-value="7-9" onclick="executeLashSpecSelect(this, 'E8_UP')">7-9</button>
-                                    <button class="spec-btn" data-type="length" data-value="8-10" onclick="executeLashSpecSelect(this, 'E8_UP')">8-10</button>
-                                    <button class="spec-btn" data-type="length" data-value="9-11" onclick="executeLashSpecSelect(this, 'E8_UP')">9-11</button>
-                                    <button class="spec-btn" data-type="length" data-value="10-12" onclick="executeLashSpecSelect(this, 'E8_UP')">10-12</button>
-                                    <button class="spec-btn" data-type="length" data-value="11-13" onclick="executeLashSpecSelect(this, 'E8_UP')">11-13</button>
-                                    <button class="spec-btn" data-type="length" data-value="12-14" onclick="executeLashSpecSelect(this, 'E8_UP')">12-14</button>
+                                    <button class="spec-btn" data-type="length" data-value="MIX7-14" onclick="executeLashSpecSelect(this, 'E8_UP')">MIX 7-14mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="7-9" onclick="executeLashSpecSelect(this, 'E8_UP')">7-9mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="8-10" onclick="executeLashSpecSelect(this, 'E8_UP')">8-10mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="9-11" onclick="executeLashSpecSelect(this, 'E8_UP')">9-11mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="10-12" onclick="executeLashSpecSelect(this, 'E8_UP')">10-12mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="11-13" onclick="executeLashSpecSelect(this, 'E8_UP')">11-13mm</button>
+                                    <button class="spec-btn" data-type="length" data-value="12-14" onclick="executeLashSpecSelect(this, 'E8_UP')">12-14mm</button>
                                 </div>
                             </div>
                         </div>
@@ -11534,6 +11534,9 @@ function buildDeliveryTrackingHtml(order) {
 }
 
 
+function bossKellyLengthLabel(value) {
+    return String(value ?? '').replace(/(凱莉絲花園(?:\s*[（(]咖啡(?:色)?[）)])?\s*[（(][JBCDO]\s*[-_]\s*0[._]\d{2}\s*[-_]\s*(?:MIX\s*)?\d+\s*[-~～]\s*\d+)(?=\s*[）)])/gi, '$1mm');
+}
 function escapeOrderHtml(value) {
     return String(value == null ? "" : value)
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -11599,7 +11602,7 @@ function buildCustomerOrderDetailHtml(order) {
     const items = parseOrderItemsForCustomer(order.items);
     const itemRows = items.length ? items.map(item => `
         <tr>
-            <td>${escapeOrderHtml(item.name)}</td>
+            <td>${escapeOrderHtml(bossKellyLengthLabel(item.name))}</td>
             <td class="num">${escapeOrderHtml(item.qty)}</td>
             <td class="num">${orderMoney(item.price)}</td>
             <td class="num">${orderMoney(item.subtotal)}</td>
@@ -13669,12 +13672,12 @@ function renderCart() {
                 <div class="cart-item">
                     <div class="cart-item-info">
                         ${bossCartThumbnail(id).outerHTML}
-                        <span class="cart-item-name">${pInfo.name}</span>
+                        <span class="cart-item-name">${bossKellyLengthLabel(pInfo.name)}</span>
                     </div>
                     <div class="cart-item-actions">
                         <div class="quantity-selector">
                             <button type="button" class="quantity-btn" onclick="changeCartItemQty('${safeId}', -1)">-</button>
-                            <input type="number" class="quantity-input cart-editable-qty" value="${qty}" min="1" step="1" inputmode="numeric" aria-label="${pInfo.name} 數量" onchange="setCartItemQty('${safeId}', this)" onkeydown="if(event.key==='Enter'){this.blur();}">
+                            <input type="number" class="quantity-input cart-editable-qty" value="${qty}" min="1" step="1" inputmode="numeric" aria-label="${bossKellyLengthLabel(pInfo.name)} 數量" onchange="setCartItemQty('${safeId}', this)" onkeydown="if(event.key==='Enter'){this.blur();}">
                             <button type="button" class="quantity-btn" onclick="changeCartItemQty('${safeId}', 1)">+</button>
                         </div>
                         <div class="cart-item-price">$${(pInfo.price * qty).toLocaleString()}</div>
@@ -16204,7 +16207,7 @@ function render(){
     for(const r of g.options){
      const stock=giftStock(r),available=giftAvailable(g,r.product_id,selections,i);
      const op=document.createElement('option');op.value=r.product_id;
-     op.textContent=(r.product_name||r.product_id)+`（${stock.loading?'庫存載入中':stock.stock_key?'庫存 '+stock.qty:stock.reason}）`;
+     op.textContent=bossKellyLengthLabel(r.product_name||r.product_id)+`（${stock.loading?'庫存載入中':stock.stock_key?'庫存 '+stock.qty:stock.reason}）`;
      op.disabled=available<=0;sel.append(op);
     }
     if(selections[i]&&!giftAvailable(g,selections[i],selections,i))selections[i]='';
@@ -17703,7 +17706,7 @@ body.boss-checkout-view #boss-checkout-page{display:block}
      const p=productConfig[id],qty=Number(cart[id])||0,price=Number(p.price)||0;
      total+=price*qty;
      const row=document.createElement('div');row.className='boss-preview-item';
-     const name=document.createElement('div');name.className='boss-preview-name';name.textContent=(p.name||id).replace(/\s+/g,' ').trim();
+     const name=document.createElement('div');name.className='boss-preview-name';name.textContent=bossKellyLengthLabel(p.name||id).replace(/\s+/g,' ').trim();
      const controls=document.createElement('div');controls.className='boss-preview-controls';
      const unit=document.createElement('span');unit.className='boss-preview-unit';unit.textContent='單價 '+money(price);
      const actions=document.createElement('div');actions.className='boss-preview-actions';
