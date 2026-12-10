@@ -16094,7 +16094,7 @@ function promoStockIndex(){
   const id=match[1].toUpperCase();
   // 規格必須出現在名稱末端，避免把商品名稱中的字母誤認成捲度。
   // 支援 B_0.07_MIX8-14、D-0.10-10mm、J_0.07_MIX5-7 等寫法。
-  const spec=full.match(/([JBCDO])\s*[_-]\s*(0[._]\d{2})\s*[_-]\s*(MIX\s*\d+\s*[-~～]\s*\d+|\d+\s*mm)\s*$/i);
+  const spec=full.match(/([JBCDO])\s*[_-]\s*(0[._]\d{2})\s*[_-]\s*((?:MIX\s*)?\d+\s*[-~～]\s*\d+(?:\s*mm)?|\d+\s*mm)\s*$/i);
   if(!spec)continue;
   const curl=spec[1].toUpperCase();
   const thick=spec[2].replace('_','.');
