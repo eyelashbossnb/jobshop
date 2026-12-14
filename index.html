@@ -12236,6 +12236,7 @@ function applyMemberPaymentDeliveryDefaults() {
     if (payment && typeof bossSyncPaymentOptions === 'function') bossSyncPaymentOptions();
     bossSyncHongKongShipping();
     if (!bossIsHongKongFranchise() && AUTO_DEFAULT_DELIVERY_LEVELS.has(level) && shipping && !shipping.value) { shipping.value = 'normal'; changed = true; }
+    if (changed && typeof bossShippingChanged === 'function') bossShippingChanged();
     if (changed && typeof updateCartSummary === 'function') updateCartSummary();
 }
 
@@ -12532,7 +12533,6 @@ function fillOrderContactFields(contact) {
     const fields = {
         "name": contact.name,
         "phone": contact.phone,
-        "address": contact.address,
         "company-title": contact.company_title,
         "tax-id": contact.tax_id
     };
@@ -12540,6 +12540,7 @@ function fillOrderContactFields(contact) {
         const el = document.getElementById(id);
         if (el) el.value = String(fields[id] || "").trim();
     });
+    bossSetContactAddress(contact.address);
 }
 
 function renderMemberContactSelector() {
@@ -15133,6 +15134,9 @@ if (typeof mockOrderDatabase !== 'undefined') {
 
             const orderForm = document.getElementById('order-form');
             if (orderForm) orderForm.reset();
+            Object.keys(bossShippingDrafts).forEach(key => delete bossShippingDrafts[key]);
+            bossPreviousShippingType = '';
+            bossShippingChanged();
             // 訂單完成後，重設下一筆訂單的預設資料及常用分店選單。
             if (deptIsLoggedIn && deptMemberData) autoFillMemberContact();
 
@@ -16810,6 +16814,24 @@ function bossCouponHelpEscape(e){if(e.key==='Escape')bossCouponHelpClose();}
 /* 配送方式連動：保留既有 #shipping / #address 與後台寫入格式 */
 let bossPreviousShippingType = '';
 const bossShippingDrafts = Object.create(null);
+function bossShippingAddressKey(type) {
+  if (type === 'cvs') return 'cvs';
+  if (type === 'sf-hk') return 'sf-hk';
+  if (type === 'normal' || type === 'blackcat' || type === 'blackcat-cold') return 'delivery';
+  return '';
+}
+function bossSetContactAddress(raw) {
+  const field = document.getElementById('address');
+  const select = document.getElementById('shipping');
+  if (!field || !select) return;
+  const value = String(raw || '').trim();
+  bossShippingDrafts.delivery = value;
+  bossShippingDrafts['sf-hk'] = value;
+  delete bossShippingDrafts.cvs;
+  bossPreviousShippingType = select.value;
+  field.value = bossShippingAddressKey(select.value) && select.value !== 'cvs' ? value : '';
+  bossShippingChanged();
+}
 function bossShippingChanged() {
   const select = document.getElementById('shipping');
   const field = document.getElementById('address');
@@ -16820,11 +16842,11 @@ function bossShippingChanged() {
   const type = select.value;
   const pickupReminder = document.getElementById('boss-store-pickup-reminder');
   if (pickupReminder) { pickupReminder.hidden = type !== 'store-pickup'; pickupReminder.style.display = type === 'store-pickup' ? 'block' : 'none'; }
-  if (bossPreviousShippingType && bossPreviousShippingType !== type) {
-    bossShippingDrafts[bossPreviousShippingType] = field.value;
-  }
   if (bossPreviousShippingType !== type) {
-    field.value = bossShippingDrafts[type] || (type === 'sf-hk' && !bossPreviousShippingType ? field.value : '');
+    const previousKey = bossShippingAddressKey(bossPreviousShippingType);
+    const nextKey = bossShippingAddressKey(type);
+    if (previousKey) bossShippingDrafts[previousKey] = field.value;
+    field.value = nextKey ? (bossShippingDrafts[nextKey] ?? '') : '';
   }
   bossPreviousShippingType = type;
   group.style.display = type === 'store-pickup' ? 'none' : '';
