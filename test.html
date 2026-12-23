@@ -6,7 +6,7 @@
     <title>睫老闆官方網站｜專業美睫材料・熱蠟・紋繡用品</title>
     <!-- SEO：搜尋引擎與社群分享資訊 -->
     <meta name="description" content="睫老闆美妝百貨提供專業美睫黑膠、嫁接睫毛、美睫耗材、熱蠟除毛、紋繡材料及美容保養用品，滿足美睫師、美容師與美業店家的採購需求。">
-   <meta name="robots" content="noindex, nofollow">
+    <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="https://eyelashbossnb.github.io/jobshop/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="zh_TW">
@@ -10352,8 +10352,13 @@ a.boss-announcement-item:hover{color:var(--accent-color);text-decoration:underli
                         <option value="blackcat">指定黑貓</option>
                         <option value="blackcat-cold">黑貓低溫</option>
                         <option value="store-pickup">桃園經國門市自取</option>
-                        <option value="sf-hk" hidden disabled>順豐速運(運費到付)</option>
+                        <option value="sf-hk">順豐速運（限香港地區／運費到付）</option>
                     </select>
+                    <div id="boss-sf-hk-reminder" role="note" hidden style="display:none;margin-top:10px;padding:12px 14px;background:#fff8f3;border:1px solid #f0ded1;border-radius:10px;color:#765a4b;font-size:13px;line-height:1.8;">
+                        <strong>ⓘ 順豐速運僅限香港地區</strong><br>
+                        <span id="boss-sf-hk-payment-note">商品金額須先完成線上刷卡付款。</span><br>
+                        運費由收件人於收貨時直接支付順豐，依實際包裹計費，不適用滿額免運及免運券。
+                    </div>
                     <div id="boss-store-pickup-reminder" role="note" hidden style="display:none;margin-top:10px;padding:12px 14px;background:#fff8f3;border:1px solid #f0ded1;border-radius:10px;color:#765a4b;font-size:13px;line-height:1.8;">
                         <strong style="display:block;margin-bottom:3px;">ⓘ 桃園經國門市自取提醒</strong>
                         請於下方「訂單備註」欄位填寫<strong>預計取貨日期與時段</strong>，取貨時間須於門市營業時間內，以便我們提前為您準備商品。<br><strong>營業時間：週一至週五 08:30–17:30（不含國定假日）</strong>
@@ -12173,19 +12178,24 @@ function bossIsHongKongFranchise(){
     const level = String(deptMemberData.member_level || '').trim();
     return BOSS_HK_FRANCHISE_ACCOUNTS.has(phone) && (level === '加盟A' || level === '加盟B');
 }
+function bossUsesSfShipping(){
+    return document.getElementById('shipping')?.value === 'sf-hk';
+}
+let bossLastHkFranchise = false;
 function bossSyncHongKongShipping(){
     const select = document.getElementById('shipping'); if(!select) return;
     const hk = bossIsHongKongFranchise();
     const sf = select.querySelector('option[value="sf-hk"]');
-    if(sf){sf.hidden = !hk; sf.disabled = !hk;}
+    if(sf){sf.hidden = false; sf.disabled = false;}
     Array.from(select.options).forEach(function(opt){
         if(opt.value && opt.value !== 'sf-hk'){
             opt.hidden = hk; opt.disabled = hk;
         }
     });
     if(hk){select.value = 'sf-hk';}
-    else if(select.value === 'sf-hk'){select.value = '';}
-    if (typeof bossShippingChanged === 'function' && (hk || bossPreviousShippingType === 'sf-hk')) bossShippingChanged();
+    else if(bossLastHkFranchise && select.value === 'sf-hk'){select.value = '';}
+    bossLastHkFranchise = hk;
+    if (typeof bossShippingChanged === 'function' && (hk || select.value === 'sf-hk' || bossPreviousShippingType === 'sf-hk')) bossShippingChanged();
     if(typeof updateCartSummary === 'function') updateCartSummary();
 }
 // 指定會員配送方式維持原設定；付款方式另依會員等級管理。
@@ -12199,8 +12209,8 @@ function applyMemberPaymentDeliveryDefaults() {
     const shipping = document.getElementById('shipping');
     // 所有會員登入／登出時都立即更新付款選項；僅指定特殊會員自動設定配送。
     let changed = false;
-    if (payment && typeof bossSyncPaymentOptions === 'function') bossSyncPaymentOptions();
     bossSyncHongKongShipping();
+    if (payment && typeof bossSyncPaymentOptions === 'function') bossSyncPaymentOptions();
     if (!bossIsHongKongFranchise() && AUTO_DEFAULT_DELIVERY_LEVELS.has(level) && shipping && !shipping.value) { shipping.value = 'normal'; changed = true; }
     if (changed && typeof bossShippingChanged === 'function') bossShippingChanged();
     if (changed && typeof updateCartSummary === 'function') updateCartSummary();
@@ -13815,9 +13825,9 @@ function updateCartSummary() {
     const paymentMethodText = paymentSelect && paymentSelect.value ? paymentSelect.options[paymentSelect.selectedIndex].text : "";
 
     let shippingFee = 0; let shippingText = "$0";
-    if (subtotal > 0 && shippingMethod) {
-        if (shippingMethod === 'sf-hk') { shippingFee = 0; shippingText = '$0'; }
-        else if (subtotal >= 3000) {
+    if (shippingMethod === 'sf-hk') { shippingFee = 0; shippingText = '$0（運費到付）'; }
+    else if (subtotal > 0 && shippingMethod) {
+        if (subtotal >= 3000) {
             if (shippingMethod === 'blackcat') { shippingFee = 60; shippingText = "$60 (滿額優惠)"; }
             else if (shippingMethod === 'blackcat-cold') { shippingFee = 160; shippingText = "$160"; }
             else { shippingFee = 0; shippingText = "免運 (滿額)"; }
@@ -14546,17 +14556,22 @@ async function submitOrder(evt) {
     if (typeof bossSyncPaymentOptions === 'function') bossSyncPaymentOptions();
     const requiredPayment = document.getElementById('payment');
     const requiredShipping = document.getElementById('shipping');
+    const ordinarySf = requiredShipping?.value === 'sf-hk' && !bossIsHongKongFranchise();
+    if (ordinarySf && requiredPayment?.value !== 'card') {
+        alert('順豐香港配送的商品金額須先以線上刷卡付款。');
+        return;
+    }
     if (bossIsHongKongFranchise() && requiredPayment && !['monthly','card'].includes(requiredPayment.value)) {
         alert('香港加盟會員僅可選擇月結或線上刷卡。');
         requiredPayment.value='monthly';
         return;
     }
-    if ((!requiredPayment || !requiredPayment.value) || (memberLevel && ['加盟A','加盟B','業務A','業務B','連鎖店B'].includes(memberLevel) && requiredPayment.value !== 'monthly' && !(bossIsHongKongFranchise() && requiredPayment.value === 'card'))) {
+    if ((!requiredPayment || !requiredPayment.value) || (memberLevel && ['加盟A','加盟B','業務A','業務B','連鎖店B'].includes(memberLevel) && requiredPayment.value !== 'monthly' && !((bossIsHongKongFranchise() || ordinarySf) && requiredPayment.value === 'card'))) {
         alert('請先選擇付款方式，再送出訂單。');
         if (requiredPayment) { requiredPayment.scrollIntoView({behavior:'smooth',block:'center'}); requiredPayment.focus(); }
         return;
     }
-    if (requiredPayment && ((requiredPayment.value === 'card' && memberLevel !== '' && !bossIsHongKongFranchise() && !['一般會員','凱莉VIP','柏金VIP','頂極VIP','極VIP'].includes(memberLevel)) || (requiredPayment.value === 'monthly' && !['加盟A','加盟B','業務A','業務B','連鎖店B'].includes(memberLevel)))) {
+    if (requiredPayment && ((requiredPayment.value === 'card' && memberLevel !== '' && !bossIsHongKongFranchise() && !ordinarySf && !['一般會員','凱莉VIP','柏金VIP','頂極VIP','極VIP'].includes(memberLevel)) || (requiredPayment.value === 'monthly' && !['加盟A','加盟B','業務A','業務B','連鎖店B'].includes(memberLevel)))) {
         alert('此會員等級不適用所選付款方式。'); return;
     }
     if (!canSkipSelection && (!requiredShipping || !requiredShipping.value)) {
@@ -14564,8 +14579,8 @@ async function submitOrder(evt) {
         if (requiredShipping) { requiredShipping.scrollIntoView({behavior:'smooth',block:'center'}); requiredShipping.focus(); }
         return;
     }
-    // 送出前再次核對香港專屬配送，避免使用舊選項。
-    if (bossIsHongKongFranchise() ? (!requiredShipping || requiredShipping.value !== 'sf-hk') : (requiredShipping && requiredShipping.value === 'sf-hk')) {
+    // 指定香港加盟商仍只能使用順豐配送；其餘客人可自行選擇香港順豐。
+    if (bossIsHongKongFranchise() && requiredShipping?.value !== 'sf-hk') {
         alert('配送方式不適用，請重新確認。'); bossSyncHongKongShipping(); return;
     }
     saveMemberContact();
@@ -14632,7 +14647,7 @@ async function submitOrder(evt) {
     const paymentMethod = paymentElement && paymentElement.value ? paymentElement.options[paymentElement.selectedIndex].text : "未指定";
     
     const shippingElement = document.getElementById('shipping');
-    const shippingMethod = shippingElement && shippingElement.value ? shippingElement.options[shippingElement.selectedIndex].text : "未指定";
+    const shippingMethod = shippingElement?.value === 'sf-hk' ? "順豐速運(運費到付)" : (shippingElement && shippingElement.value ? shippingElement.options[shippingElement.selectedIndex].text : "未指定");
 
     if (!customerName || !customerPhone) {
         alert('請完整填寫收件人姓名與電話。');
@@ -14982,7 +14997,7 @@ function executeFinalBackendOrderSubmission(customerName, customerPhone, custome
     }
 
     const subtotal = document.getElementById('subtotal-price')?.innerText || "$0";
-    const shippingFeeText = document.getElementById('shipping-fee')?.innerText || "$0";
+    const shippingFeeText = shippingMethod === '順豐速運(運費到付)' ? '$0' : (document.getElementById('shipping-fee')?.innerText || "$0");
     const grandTotalText = document.getElementById('grand-total')?.innerText || "$0";
     // 表單 I 欄只記錄會員/商品折扣，不含優惠券。
     const discountText = document.getElementById('discount-price')?.innerText || '$0'; 
@@ -15102,6 +15117,7 @@ if (typeof mockOrderDatabase !== 'undefined') {
             if (orderForm) orderForm.reset();
             Object.keys(bossShippingDrafts).forEach(key => delete bossShippingDrafts[key]);
             bossPreviousShippingType = '';
+            if(bossPaymentBeforeSf!==null){bossPaymentBeforeSf=null;bossSyncPaymentOptions();}
             bossShippingChanged();
             // 訂單完成後，重設下一筆訂單的預設資料及常用分店選單。
             if (deptIsLoggedIn && deptMemberData) autoFillMemberContact();
@@ -15569,22 +15585,32 @@ const IMAGE_URLS = {"E1_UNDER":"https://i.ibb.co/0phDqB5L/image.png","E1_UP":"ht
 <script>
 const BOSS_MONTHLY_LEVELS = new Set(['加盟A','加盟B','業務A','業務B','連鎖店B']);
 const BOSS_CARD_LEVELS = new Set(['一般會員','凱莉VIP','柏金VIP','頂極VIP','極VIP']);
+let bossPaymentBeforeSf = null;
 function bossSyncPaymentOptions(){
  const select=document.getElementById('payment');if(!select)return;
  const level=(typeof deptIsLoggedIn!=='undefined'&&deptIsLoggedIn&&typeof deptMemberData!=='undefined'&&deptMemberData)?String(deptMemberData.member_level||'').trim():'';
  const hk=bossIsHongKongFranchise();
- const monthly=BOSS_MONTHLY_LEVELS.has(level),card=(hk || !level || BOSS_CARD_LEVELS.has(level));
+ const ordinarySf=bossUsesSfShipping() && !hk;
+ if(ordinarySf && bossPaymentBeforeSf===null)bossPaymentBeforeSf=select.value;
+ if(!ordinarySf && bossPaymentBeforeSf!==null){
+   select.value=hk?'monthly':bossPaymentBeforeSf;
+   bossPaymentBeforeSf=null;
+ }
+ const monthly=!ordinarySf && BOSS_MONTHLY_LEVELS.has(level),card=(ordinarySf || hk || !level || BOSS_CARD_LEVELS.has(level));
  const m=select.querySelector('option[value="monthly"]'),c=select.querySelector('option[value="card"]');
  // 香港指定加盟商只能使用月結或線上刷卡；其他會員恢復原有一般付款選項。
  Array.from(select.options).forEach(function(opt){
    if(['cod','transfer','stored'].includes(opt.value)){
-     opt.hidden=hk;
-     opt.disabled=hk;
+      opt.hidden=hk||ordinarySf;
+      opt.disabled=hk||ordinarySf;
    }
  });
  if(m){m.hidden=!monthly;m.disabled=!monthly;}
  if(c){c.hidden=!card;c.disabled=!card;}
- if(monthly){
+  if(ordinarySf){
+    select.disabled=false;delete select.dataset.bossMonthly;select.value='card';
+  }
+  else if(monthly){
    if(!hk || (select.value!=='monthly' && select.value!=='card'))select.value='monthly';
    select.disabled=!hk;
    if(hk)delete select.dataset.bossMonthly;else select.dataset.bossMonthly='1';
@@ -15694,7 +15720,10 @@ async function eyelashLoadCoupons(){
 function eyelashCouponChanged(){
  if(!bossCouponIsEligible()){bossCouponSyncVisibility();return;}
  const get=id=>eyelashCouponState.coupons.find(c=>c.id===document.getElementById(id)?.value)||null;
- eyelashCouponState.money=get('eyelash-money-coupon');eyelashCouponState.shipping=get('eyelash-shipping-coupon');
+  eyelashCouponState.money=get('eyelash-money-coupon');
+  const shippingSelect=document.getElementById('eyelash-shipping-coupon');
+  if(bossUsesSfShipping()&&shippingSelect)shippingSelect.value='';
+  eyelashCouponState.shipping=bossUsesSfShipping()?null:get('eyelash-shipping-coupon');
  bossCouponUpdateExpiry();bossCouponRenderChoices();
  if(typeof executeDeptDiscountCalculate==='function')executeDeptDiscountCalculate();
 }
@@ -15720,8 +15749,17 @@ function bossCouponRenderChoices(){
  for(const [type,selectId,containerId] of [['money','eyelash-money-coupon','boss-money-choices'],['shipping','eyelash-shipping-coupon','boss-shipping-choices']]){
   const select=document.getElementById(selectId),container=document.getElementById(containerId);
   if(!select||!container)continue;
-  container.replaceChildren();
-  const options=[{id:'',name:'不使用優惠券'}].concat(eyelashCouponState.coupons.filter(c=>type==='money'?/購物金|折抵/.test(c.type):/免運/.test(c.type)));
+   container.replaceChildren();
+   if(type==='shipping'){
+    const sf=bossUsesSfShipping();
+    select.disabled=sf;
+    if(sf){
+      select.value='';
+      const note=document.createElement('div');note.className='boss-coupon-choice-detail';note.textContent='順豐運費到付，不適用免運券。';container.append(note);
+      continue;
+    }
+   }
+   const options=[{id:'',name:'不使用優惠券'}].concat(eyelashCouponState.coupons.filter(c=>type==='money'?/購物金|折抵/.test(c.type):/免運/.test(c.type)));
   options.forEach(c=>{
    const btn=document.createElement('button');btn.type='button';btn.className='boss-coupon-choice'+(String(select.value)===String(c.id)?' is-selected':'');
    btn.setAttribute('aria-pressed',String(select.value)===String(c.id)?'true':'false');
@@ -15742,15 +15780,15 @@ function bossCouponUpdateCounts(){
  for(const [type,id] of [['money','boss-money-count'],['shipping','boss-shipping-count']]){
   const el=document.getElementById(id);if(!el)continue;
   const count=eyelashCouponState.coupons.filter(c=>type==='money'?/購物金|折抵/.test(c.type):/免運/.test(c.type)).length;
-  el.textContent='可使用 '+count+' 張';
+   el.textContent=type==='shipping'&&bossUsesSfShipping()?'不適用':'可使用 '+count+' 張';
  }
 }
 function bossCouponUpdateExpiry(){
  for(const [coupon,id] of [[eyelashCouponState.money,'boss-money-expiry'],[eyelashCouponState.shipping,'boss-shipping-expiry']]){
-  const el=document.getElementById(id);if(el)el.textContent=coupon?'使用期限：'+bossCouponExpiryText(coupon):'使用期限：選取優惠券後顯示';
+  const el=document.getElementById(id);if(el)el.textContent=id==='boss-shipping-expiry'&&bossUsesSfShipping()?'順豐不適用免運券':(coupon?'使用期限：'+bossCouponExpiryText(coupon):'使用期限：選取優惠券後顯示');
  }
 }
-function eyelashCouponPayload(){return {phone:bossCouponIsEligible()?eyelashCouponPhone():'',moneyCouponId:bossCouponIsEligible()?(eyelashCouponState.money?.id||''):'',shippingCouponId:bossCouponIsEligible()?(eyelashCouponState.shipping?.id||''):'',subtotal:eyelashCouponBase()};}
+function eyelashCouponPayload(){return {phone:bossCouponIsEligible()?eyelashCouponPhone():'',moneyCouponId:bossCouponIsEligible()?(eyelashCouponState.money?.id||''):'',shippingCouponId:bossCouponIsEligible()&&!bossUsesSfShipping()?(eyelashCouponState.shipping?.id||''):'',subtotal:eyelashCouponBase()};}
 window.addEventListener('DOMContentLoaded',()=>{
  const panel=document.getElementById('eyelash-coupon-panel'),target=document.getElementById('grand-total');
  if(panel&&target){const container=target.closest('div');(container?.parentElement||target.parentElement).before(panel);}
@@ -16806,6 +16844,11 @@ function bossShippingChanged() {
   const hint = document.getElementById('boss-address-hint');
   if (!select || !field || !group || !label || !hint) return;
   const type = select.value;
+  const sfChanged = (type === 'sf-hk') !== (bossPreviousShippingType === 'sf-hk');
+  const sfReminder = document.getElementById('boss-sf-hk-reminder');
+  if(sfReminder){sfReminder.hidden=type!=='sf-hk';sfReminder.style.display=type==='sf-hk'?'block':'none';}
+  const sfPaymentNote=document.getElementById('boss-sf-hk-payment-note');
+  if(sfPaymentNote)sfPaymentNote.textContent=bossIsHongKongFranchise()?'商品付款方式：月結或線上刷卡。':'商品金額須先完成線上刷卡付款。';
   const pickupReminder = document.getElementById('boss-store-pickup-reminder');
   if (pickupReminder) { pickupReminder.hidden = type !== 'store-pickup'; pickupReminder.style.display = type === 'store-pickup' ? 'block' : 'none'; }
   if (bossPreviousShippingType !== type) {
@@ -16829,14 +16872,21 @@ function bossShippingChanged() {
     hint.textContent = '請填寫縣市、鄉鎮市區、路街及門牌號碼，公寓請加註樓層。';
     field.autocomplete = 'street-address';
   } else if (type === 'sf-hk') {
-    label.textContent = '配送地址（必填）';
-    field.placeholder = '請輸入完整配送地址';
-    hint.textContent = '請填寫完整收件地址。';
+    label.textContent = '香港收件地址（必填）';
+    field.placeholder = '請輸入完整香港地址（含地區、大廈及樓層室號）';
+    hint.textContent = bossIsHongKongFranchise()?'請填寫完整香港收件地址。':'請填寫完整香港收件地址，包含香港、九龍、新界或 Hong Kong 等地區名稱。';
     field.autocomplete = 'street-address';
   } else {
     label.textContent = '配送地址 / 7-11取貨門市';
     field.placeholder = '請先選擇配送方式';
     hint.textContent = '選擇配送方式後，才會顯示對應的填寫說明。';
+  }
+  if(sfChanged || type==='sf-hk'){
+    if(typeof bossSyncPaymentOptions==='function')bossSyncPaymentOptions();
+    if(typeof eyelashCouponChanged==='function' && bossCouponIsEligible()){
+      eyelashCouponChanged();
+      bossCouponUpdateCounts();
+    }
   }
 }
 function bossValidateShippingAddress(type, raw) {
@@ -16850,7 +16900,12 @@ function bossValidateShippingAddress(type, raw) {
     return {ok:true};
   }
   if (!value) return {ok:false,message:'請填寫完整宅配收件地址。'};
-  if (type === 'sf-hk') return {ok:true}; // 保留原本專屬配送，不套用台灣地址格式檢查
+  if (type === 'sf-hk') {
+    if(bossIsHongKongFranchise())return {ok:true}; // 保留指定香港加盟商原地址格式
+    const hongKong = /香港|九[龍龙]|新界|Hong[\s-]*Kong|\bHK\b|\bKowloon\b|\bNew Territories\b/i;
+    if(!hongKong.test(value)||value.replace(hongKong,'').trim().length<4)return {ok:false,message:'順豐僅限香港地區，請填寫完整香港收件地址（包含香港、九龍、新界或 Hong Kong 等地區名稱）。'};
+    return {ok:true};
+  }
   if (value.length < 9 || !/[縣市]/.test(value) || !/[區鄉鎮市]/.test(value) || !/(?:路|街|道|村|里)/.test(value) || !/\d/.test(value)) {
     return {ok:false,message:'宅配地址不完整，請填寫縣市、鄉鎮市區、路街及門牌號碼。'};
   }
